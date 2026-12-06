@@ -201,4 +201,5 @@ def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
 
 if __name__ == "__main__":
     run_port = int(os.environ.get("PORT", "8000"))
-    run_server(port=run_port)
+    run_host = os.environ.get("HOST", "0.0.0.0" if "PORT" in os.environ else "127.0.0.1")
+    run_server(host=run_host, port=run_port)
