@@ -63,6 +63,10 @@ let backendMode = null; // "server" | "static"
 
 async function detectBackendMode() {
   if (backendMode) return backendMode;
+  if (window.location.hostname.endsWith("github.io") || window.location.protocol === "file:") {
+    backendMode = "static";
+    return backendMode;
+  }
   try {
     const res = await fetch("/api/health", { cache: "no-store" });
     const ct = res.headers.get("content-type") || "";

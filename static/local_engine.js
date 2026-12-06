@@ -564,6 +564,8 @@
           if (db.tasks[idx].progress === 100 && body.status !== "pending") {
             db.tasks[idx].status = "completed";
             db.tasks[idx].completed_at = nowIso();
+          } else if (body.status === "pending") {
+            db.tasks[idx].completed_at = null;
           }
           saveDB(db);
           return { message: "Task updated successfully." };
@@ -739,7 +741,21 @@
         const simScored = scoreAll({ ...db, tasks: simTasks });
         const simPlan = generateSchedule(simScored, Math.max(1, db.profile.daily_study_hours + Number(body.capacity_delta_hours || 0)), db.profile.preferred_start_hour);
         if (body.apply_changes && body.new_task?.title) {
-          db.tasks.push({ id: db.nextTaskId++, ...body.new_task, deadline: body.new_task.deadline || isoOffset(2, 0), status: "pending", progress: 0, readiness_notes: true, readiness_docs: true, readiness_materials: true });
+          db.tasks.push({
+            id: db.nextTaskId++,
+            category: body.new_task.category || "Assignment",
+            course: body.new_task.course || "",
+            description: body.new_task.description || "",
+            ...body.new_task,
+            deadline: body.new_task.deadline || isoOffset(2, 0),
+            status: "pending",
+            progress: 0,
+            postpone_count: 0,
+            prerequisite_ids: [],
+            readiness_notes: true,
+            readiness_docs: true,
+            readiness_materials: true,
+          });
           db.schedule_blocks = simPlan.blocks.map((b) => ({ ...b, id: db.nextBlockId++ }));
           saveDB(db);
         }
@@ -757,16 +773,40 @@
       if (method === "DELETE" && path === "/api/chat") { db.chat_messages = []; saveDB(db); return { message: "Cleared." }; }
       if (method === "POST" && path === "/api/chat") {
         const q = (body.message || "").trim();
+        const ql = q.toLowerCase();
         db.chat_messages.push({ id: db.nextChatId++, role: "user", content: q, metadata: {} });
         const pending = scored.filter((t) => t.status !== "completed");
         let reply = "";
+        let action = { label: "Open AI Decision Lab", view: "lab" };
         if (!pending.length) {
           reply = "You have 0 pending tasks. Add a task or enable Demo Mode so I can analyze your priorities.";
+          action = { label: "Go to Task Management", view: "tasks" };
         } else {
-          const top = pending[0];
-          reply = `### Priority AI Recommendation: **${top.title}**\n- **Score:** ${top.priority_score}/100 | **Confidence:** ${top.confidence.confidence_pct}%\n- **Why first:** ${top.priority_reasons.join("; ") || "Highest urgency & importance"}\n- **Buffer Target:** ${top.buffer.recommended_target.replace("T", " ")}`;
+          const actionable = pending.filter((t) => !t.readiness.blocked_prerequisites.length);
+          const top = actionable[0] || pending[0];
+          if (/postpone|delay|skip|what happens if/.test(ql)) {
+            const margin = Number(((parseDt(top.deadline) - new Date(Date.now() + 24 * 3600000 + top.remaining_minutes * 60000)) / 3600000).toFixed(1));
+            reply = `### Postponement Impact: **${top.title}** (+24h)\n- **Margin After Delay:** ${margin}h before official deadline (${top.deadline.replace("T", " ")})\n- **Target Buffer:** ${top.buffer.recommended_target.replace("T", " ")}\n- **Recommendation:** Lock a 25-minute starter session today instead of delaying the full task.`;
+          } else if (/reorganize|reschedule|schedule|divide|study time|lost/.test(ql)) {
+            const plan = generateSchedule(scored, db.profile.daily_study_hours, db.profile.preferred_start_hour);
+            const todayIso = new Date().toISOString().slice(0, 10);
+            const todayBlocks = plan.blocks.filter((b) => b.scheduled_date === todayIso);
+            reply = `### Personalized Study Plan (${db.profile.daily_study_hours}h/day)\n` +
+              (todayBlocks.length
+                ? todayBlocks.map((b) => `- **${Math.floor(b.start_hour)}:${String(Math.round((b.start_hour % 1) * 60)).padStart(2, "0")}** — **${b.title}** (${b.duration_minutes} min)`).join("\n")
+                : "Today's window is full; your highest-priority blocks start tomorrow morning.");
+            action = { label: "Open Schedule & Recovery", view: "schedule" };
+          } else if (/depend|ready|readiness|block|missing/.test(ql)) {
+            const deps = detectDependencies(db.tasks);
+            const blocked = pending.filter((t) => t.readiness.status !== "Ready");
+            reply = `### Readiness & Dependency Check\n` +
+              (deps.hidden_suggestions[0] ? `- **Hidden Dependency:** ${deps.hidden_suggestions[0].reason} (${deps.hidden_suggestions[0].confidence}% confidence).\n` : "") +
+              (blocked.length ? blocked.slice(0, 3).map((b) => `- **${b.title}** (${b.readiness.status}, ${b.readiness.score}%) — missing: ${b.readiness.missing_items.join(", ")}`).join("\n") : "- All pending tasks are ready to start.");
+          } else {
+            reply = `### Priority AI Recommendation: **${top.title}**\n- **Score:** ${top.priority_score}/100 | **Confidence:** ${top.confidence.confidence_pct}% (${top.confidence.confidence_level})\n- **Why first:** ${top.priority_reasons.join("; ") || "Highest urgency & importance"}\n- **Buffer Target:** ${top.buffer.recommended_target.replace("T", " ")}`;
+          }
         }
-        const meta = { engine: "Priority AI Static Browser Engine", suggested_action: { label: "Open AI Decision Lab", view: "lab" } };
+        const meta = { engine: "Priority AI Static Browser Engine", suggested_action: action };
         db.chat_messages.push({ id: db.nextChatId++, role: "assistant", content: reply, metadata: meta });
         saveDB(db);
         return { reply, ...meta };
