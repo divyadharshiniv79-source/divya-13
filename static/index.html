@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRIORITY AI – Intelligent Personal Decision & Task Prioritization System</title>
+  <link rel="stylesheet" href="./static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">PRIORITY <span class="accent-purple">AI</span></div>
+          <div class="brand-sub">Decision Intelligence</div>
+        </div>
+        <button class="icon-btn mobile-only" onclick="toggleSidebar(false)" aria-label="Close Menu">&times;</button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="tasks" onclick="navigateTo('tasks')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Task Management</span>
+          <span id="navPendingBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="lab" onclick="navigateTo('lab')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <span>AI Decision Lab</span>
+        </button>
+        <button class="nav-item" data-view="schedule" onclick="navigateTo('schedule')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Schedule &amp; Recovery</span>
+        </button>
+        <button class="nav-item" data-view="assistant" onclick="navigateTo('assistant')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-view="settings" onclick="navigateTo('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 9 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings &amp; Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="student-card">
+          <div class="student-avatar" id="sidebarAvatar">AR</div>
+          <div class="student-meta">
+            <div class="student-name" id="sidebarStudentName">Alex Rivera</div>
+            <div class="student-cap" id="sidebarCapacity">5h/day study capacity</div>
+          </div>
+        </div>
+        <button id="sidebarDemoBtn" class="btn-demo-toggle" onclick="toggleDemoMode()">
+          Load Demo Mode
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" onclick="toggleSidebar(true)" aria-label="Open Navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Executive Decision Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Real-time academic priority intelligence grounded in your task data</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="demoBannerPill" class="demo-pill hidden">
+            <span class="pulse-dot"></span>
+            <span>DEMO MODE</span>
+            <button onclick="clearDemoMode()" title="Exit Demo Mode">&times;</button>
+          </div>
+          <button class="btn btn-secondary" onclick="navigateTo('assistant')">Ask AI Assistant</button>
+          <button class="btn btn-primary" onclick="openTaskModal()">+ Add Task</button>
+        </div>
+      </header>
+
+      <main class="content-scroll">
+        <!-- ===================== VIEW 1: DASHBOARD ===================== -->
+        <section id="view-dashboard" class="view active">
+          <!-- KPI Row -->
+          <div class="kpi-grid">
+            <div class="kpi-card navy-gradient">
+              <div class="kpi-header">
+                <span>Total Tasks</span>
+                <span class="kpi-icon">📋</span>
+              </div>
+              <div class="kpi-value" id="kpiTotal">0</div>
+              <div class="kpi-foot" id="kpiCompletionRate">0% completion rate</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span>Completed Tasks</span>
+                <span class="kpi-icon success-bg">✓</span>
+              </div>
+              <div class="kpi-value text-success" id="kpiCompleted">0</div>
+              <div class="kpi-foot">Recorded in productivity history</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span>Pending Tasks</span>
+                <span class="kpi-icon purple-bg">⏳</span>
+              </div>
+              <div class="kpi-value text-purple" id="kpiPending">0</div>
+              <div class="kpi-foot">Ranked by AI priority score</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span>Overdue Tasks</span>
+                <span class="kpi-icon danger-bg">!</span>
+              </div>
+              <div class="kpi-value text-danger" id="kpiOverdue">0</div>
+              <div class="kpi-foot">Require immediate recovery</div>
+            </div>
+          </div>
+
+          <!-- Empty State Banner when no tasks exist -->
+          <div id="emptyDashboardHero" class="hero-empty hidden">
+            <div class="hero-empty-text">
+              <h2>Welcome to PRIORITY AI</h2>
+              <p>Your database currently has <strong>0 tasks</strong> (no fake statistics are shown). Add your real assignments and exams, or activate <strong>Demo Mode</strong> to explore all 10 AI decision features with realistic college data.</p>
+            </div>
+            <div class="hero-empty-actions">
+              <button class="btn btn-primary" onclick="openTaskModal()">+ Add First Task</button>
+              <button class="btn btn-outline-white" onclick="loadDemoMode()">Activate Demo Mode</button>
+            </div>
+          </div>
+
+          <!-- Dashboard Primary Grid -->
+          <div class="dash-grid">
+            <!-- Today's Priorities -->
+            <div class="card span-2">
+              <div class="card-head">
+                <div>
+                  <h2>Today's AI Priorities</h2>
+                  <p class="muted">Ranked by urgency, importance, downstream impact, readiness &amp; confidence</p>
+                </div>
+                <button class="btn btn-ghost" onclick="navigateTo('lab')">Open Decision Lab &rarr;</button>
+              </div>
+              <div id="todaysPrioritiesList" class="priority-list"></div>
+            </div>
+
+            <!-- AI Daily Recommendations -->
+            <div class="card card-navy">
+              <div class="card-head">
+                <div>
+                  <h2>AI Daily Recommendations</h2>
+                  <p class="muted-light">Actionable guidance from your live task graph</p>
+                </div>
+                <span class="badge-purple">LIVE AI</span>
+              </div>
+              <div id="aiRecommendationsList" class="rec-list"></div>
+            </div>
+
+            <!-- Weekly Productivity Graph -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Weekly Productivity Graph</h2>
+                  <p class="muted">Completed tasks &amp; logged study hours over the last 7 days</p>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="weeklyChart" height="220"></canvas>
+              </div>
+              <div id="weeklyChartSummary" class="chart-footnote"></div>
+            </div>
+
+            <!-- Upcoming Deadlines + Buffer Intelligence -->
+            <div class="card span-2">
+              <div class="card-head">
+                <div>
+                  <h2>Upcoming Deadlines &amp; Buffer Intelligence</h2>
+                  <p class="muted">Official deadlines paired with AI-recommended personal safety target dates</p>
+                </div>
+                <button class="btn btn-ghost" onclick="navigateTo('tasks')">Manage All Tasks &rarr;</button>
+              </div>
+              <div id="upcomingDeadlinesList" class="deadline-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 2: TASK MANAGEMENT ===================== -->
+        <section id="view-tasks" class="view">
+          <div class="toolbar card">
+            <div class="toolbar-filters">
+              <input id="taskSearch" type="search" placeholder="Search title, course, or description..." oninput="loadTasks()" />
+              <select id="filterStatus" onchange="loadTasks()">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="overdue">Overdue</option>
+                <option value="completed">Completed</option>
+              </select>
+              <select id="filterImportance" onchange="loadTasks()">
+                <option value="all">All Importance</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openTaskModal()">+ New Task</button>
+          </div>
+
+          <div id="taskCardsContainer" class="task-grid"></div>
+        </section>
+
+        <!-- ===================== VIEW 3: AI DECISION LAB ===================== -->
+        <section id="view-lab" class="view">
+          <div class="lab-tabs">
+            <button class="lab-tab active" data-tab="impact" onclick="switchLabTab('impact')">1. Decision Impact Simulator</button>
+            <button class="lab-tab" data-tab="conflicts" onclick="switchLabTab('conflicts')">2. Priority Conflict Resolver</button>
+            <button class="lab-tab" data-tab="dependencies" onclick="switchLabTab('dependencies')">3. Hidden Dependency Detector</button>
+            <button class="lab-tab" data-tab="patterns" onclick="switchLabTab('patterns')">4. Productivity &amp; Delay Patterns</button>
+          </div>
+
+          <!-- Lab Tab 1: Decision Impact Simulator -->
+          <div id="lab-impact" class="lab-panel active">
+            <div class="lab-split">
+              <div class="card">
+                <h2>AI Decision Impact Simulator</h2>
+                <p class="muted">Understand the ripple effects of postponing a task before you delay it.</p>
+                <div class="form-group">
+                  <label for="impactTaskSelect">Select Pending Task</label>
+                  <select id="impactTaskSelect"></select>
+                </div>
+                <div class="form-group">
+                  <label for="impactDelayHours">Postpone By: <strong id="impactDelayLabel">24 hours (1 day)</strong></label>
+                  <input id="impactDelayHours" type="range" min="4" max="96" step="4" value="24" oninput="updateDelayLabel()" />
+                  <div class="chip-row">
+                    <button class="chip" onclick="setSimDelay(6)">+6h</button>
+                    <button class="chip" onclick="setSimDelay(24)">+1 day</button>
+                    <button class="chip" onclick="setSimDelay(48)">+2 days</button>
+                    <button class="chip" onclick="setSimDelay(72)">+3 days</button>
+                  </div>
+                </div>
+                <button class="btn btn-primary full-width" onclick="runImpactSimulation()">Run Impact Simulation</button>
+              </div>
+
+              <div class="card" id="impactResultCard">
+                <h3>Simulation Result</h3>
+                <p class="muted">Select a task and click "Run Impact Simulation" to preview deadline pressure and workload spikes.</p>
+              </div>
+            </div>
+            <div class="card mt-16">
+              <div class="card-head">
+                <div>
+                  <h3>5-Day Workload Shift (Before vs. After Delay)</h3>
+                  <p class="muted">Compares daily study hours against your daily capacity</p>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="impactChart" height="220"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab Tab 2: Priority Conflict Resolver -->
+          <div id="lab-conflicts" class="lab-panel">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Priority Conflict Resolver</h2>
+                  <p class="muted">Select 2 or more competing tasks (or let Priority AI auto-select your closest contenders) to determine which must come first.</p>
+                </div>
+                <button class="btn btn-primary" onclick="runConflictResolver()">Compare Selected Tasks</button>
+              </div>
+              <div id="conflictSelectorList" class="conflict-checks"></div>
+              <div id="conflictResultBox" class="mt-16"></div>
+            </div>
+          </div>
+
+          <!-- Lab Tab 3: Hidden Dependency Detector & Readiness -->
+          <div id="lab-dependencies" class="lab-panel">
+            <div class="lab-split">
+              <div class="card">
+                <h2>Hidden Task Dependency Detector</h2>
+                <p class="muted">Discovers implicit workflow chains (e.g., research before slides) across your courses and topics.</p>
+                <div id="hiddenDepsList" class="stack-list mt-12"></div>
+              </div>
+              <div class="card">
+                <h2>Confirmed Prerequisite Chains &amp; Readiness</h2>
+                <p class="muted">Active dependency links and tasks currently blocked by missing prerequisites or materials.</p>
+                <div id="explicitDepsList" class="stack-list mt-12"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab Tab 4: Productivity & Delay Pattern Analyzers -->
+          <div id="lab-patterns" class="lab-panel">
+            <div class="lab-split">
+              <div class="card">
+                <h2>Personal Productivity Pattern Predictor</h2>
+                <p class="muted">Learns from your completed tasks to predict realistic completion times.</p>
+                <div id="productivityPatternBox" class="mt-12"></div>
+              </div>
+              <div class="card">
+                <h2>Repeated Delay Pattern Analyzer</h2>
+                <p class="muted">Spots frequently postponed tasks and recommends targeted habit interventions.</p>
+                <div id="delayPatternBox" class="mt-12"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: SCHEDULE & RECOVERY ===================== -->
+        <section id="view-schedule" class="view">
+          <div class="lab-split">
+            <!-- Unexpected Event Recovery Planner -->
+            <div class="card card-navy">
+              <div class="card-head">
+                <div>
+                  <h2>Unexpected Event Recovery Planner</h2>
+                  <p class="muted-light">Lost study hours? Automatically reorganize your remaining schedule around real constraints.</p>
+                </div>
+                <span class="badge-purple">AUTO-RECOVER</span>
+              </div>
+              <div class="form-group">
+                <label for="recoveryEventDesc">What unexpected event happened?</label>
+                <input id="recoveryEventDesc" type="text" placeholder="e.g., Family errand + unexpected lab overtime" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="recoveryLostToday">Lost Hours Today</label>
+                  <input id="recoveryLostToday" type="number" min="0" max="16" step="0.5" value="2.5" />
+                </div>
+                <div class="form-group">
+                  <label for="recoveryReducedCap">Temporary Daily Hours (optional)</label>
+                  <input id="recoveryReducedCap" type="number" min="1" max="16" step="0.5" placeholder="Keep default" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="runEventRecovery()">Reorganize Schedule Now</button>
+                <button class="btn btn-outline-white" onclick="regenerateSchedule()">Reset to Optimal AI Plan</button>
+              </div>
+              <div id="recoverySummaryBox" class="recovery-banner hidden mt-12"></div>
+            </div>
+
+            <!-- What-If Schedule Simulator -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>What-If Schedule Simulator</h2>
+                  <p class="muted">Preview adding a new task or changing study capacity before committing.</p>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="whatIfTitle">Hypothetical New Task (optional)</label>
+                  <input id="whatIfTitle" type="text" placeholder="e.g., Pop Quiz Prep" />
+                </div>
+                <div class="form-group">
+                  <label for="whatIfMinutes">Est. Minutes</label>
+                  <input id="whatIfMinutes" type="number" min="15" max="600" value="90" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="whatIfDeadline">Hypothetical Deadline</label>
+                  <input id="whatIfDeadline" type="datetime-local" />
+                </div>
+                <div class="form-group">
+                  <label for="whatIfCapDelta">Daily Capacity Change (hrs)</label>
+                  <input id="whatIfCapDelta" type="number" min="-4" max="6" step="0.5" value="0" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="runWhatIf(false)">Preview Impact</button>
+                <button class="btn btn-secondary" onclick="runWhatIf(true)">Apply to Real Schedule</button>
+              </div>
+              <div id="whatIfResultBox" class="mt-12"></div>
+            </div>
+          </div>
+
+          <!-- Modifiable Schedule Timeline -->
+          <div class="card mt-16">
+            <div class="card-head">
+              <div>
+                <h2>Modifiable AI Study Schedule (Next 7 Days)</h2>
+                <p class="muted">Edit times, lock blocks to protect them during recovery, or add custom study blocks.</p>
+              </div>
+              <button class="btn btn-secondary" onclick="openBlockModal()">+ Add Manual Study Block</button>
+            </div>
+            <div id="scheduleRiskAlerts"></div>
+            <div id="scheduleTimeline" class="schedule-days mt-12"></div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: AI ASSISTANT ===================== -->
+        <section id="view-assistant" class="view">
+          <div class="card chat-shell">
+            <div class="chat-header">
+              <div>
+                <h2>PRIORITY AI Personal Decision Assistant</h2>
+                <p class="muted">Ask anything about priorities, postponement risks, study time splits, or schedule recovery.</p>
+              </div>
+              <button class="btn btn-ghost" onclick="clearChatHistory()">Clear Chat</button>
+            </div>
+
+            <div class="chat-suggestions">
+              <button class="chip" onclick="askPreset('What should I do first today?')">What should I do first today?</button>
+              <button class="chip" onclick="askPreset('Which task should I complete immediately?')">Which task should I complete immediately?</button>
+              <button class="chip" onclick="askPreset('What happens if I postpone this assignment?')">What happens if I postpone this assignment?</button>
+              <button class="chip" onclick="askPreset('Can you reorganize my schedule?')">Can you reorganize my schedule?</button>
+              <button class="chip" onclick="askPreset('How should I divide my study time?')">How should I divide my study time?</button>
+            </div>
+
+            <div id="chatMessages" class="chat-messages"></div>
+
+            <form class="chat-input-bar" onsubmit="submitChat(event)">
+              <input id="chatInput" type="text" placeholder="Ask Priority AI about your deadlines, workload, or schedule..." required />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 6: SETTINGS & PROFILE ===================== -->
+        <section id="view-settings" class="view">
+          <div class="lab-split">
+            <div class="card">
+              <h2>Student Profile &amp; Study Capacity</h2>
+              <form onsubmit="saveProfile(event)" class="mt-12">
+                <div class="form-group">
+                  <label for="profName">Student Name</label>
+                  <input id="profName" type="text" required />
+                </div>
+                <div class="form-group">
+                  <label for="profMajor">Major / Program</label>
+                  <input id="profMajor" type="text" />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="profHours">Daily Study Capacity (hours)</label>
+                    <input id="profHours" type="number" min="1" max="16" step="0.5" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="profStartHour">Preferred Start Hour (24h)</label>
+                    <input id="profStartHour" type="number" min="5" max="21" required />
+                  </div>
+                </div>
+                <hr class="divider" />
+                <h3>Optional External LLM API Integration</h3>
+                <p class="muted">Priority AI works out-of-the-box using its built-in Python Decision Engine. Optionally connect Gemini or OpenAI for generative LLM phrasing.</p>
+                <div class="form-row mt-12">
+                  <div class="form-group">
+                    <label for="profLlmProvider">AI Provider</label>
+                    <select id="profLlmProvider">
+                      <option value="local">Built-in Python Decision Engine (No Key Needed)</option>
+                      <option value="gemini">Google Gemini API</option>
+                      <option value="openai">OpenAI API</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="profLlmModel">Model Name (optional)</label>
+                    <input id="profLlmModel" type="text" placeholder="e.g., gemini-2.0-flash or gpt-4o-mini" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="profLlmKey">API Key (stored locally in SQLite)</label>
+                  <input id="profLlmKey" type="password" placeholder="Paste API key if using external LLM" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2>Demo Mode &amp; Database Controls</h2>
+              <p class="muted">Demo Mode loads clearly labelled sample college tasks, dependency chains, delay logs, and 5 days of completed history so you can demonstrate every feature instantly.</p>
+              <div class="stack-list mt-16">
+                <button class="btn btn-primary" onclick="loadDemoMode()">Load / Reset Sample Demo Data</button>
+                <button class="btn btn-secondary" onclick="clearDemoMode()">Exit Demo Mode (Keep My Own Tasks)</button>
+                <button class="btn btn-danger" onclick="resetAllData()">Reset Entire Database to Empty</button>
+              </div>
+              <div class="info-callout mt-16">
+                <strong>Data Integrity Guarantee:</strong> Every metric on the Dashboard is calculated directly from SQLite records. No hardcoded or fabricated statistics are ever displayed outside Demo Mode.
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: ADD / EDIT TASK ===================== -->
+  <div id="taskModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="taskModalTitle">Add New Task</h2>
+        <button class="icon-btn" onclick="closeTaskModal()" aria-label="Close">&times;</button>
+      </div>
+      <form id="taskForm" onsubmit="saveTaskForm(event)">
+        <input type="hidden" id="taskEditId" />
+        <div class="form-group">
+          <label for="taskTitle">Task Name *</label>
+          <input id="taskTitle" type="text" required placeholder="e.g., Machine Learning Lab Report" />
+        </div>
+        <div class="form-group">
+          <label for="taskDesc">Description</label>
+          <textarea id="taskDesc" rows="2" placeholder="Key deliverables, rubric notes, scope..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskCourse">Course / Subject</label>
+            <input id="taskCourse" type="text" placeholder="e.g., CS 410" />
+          </div>
+          <div class="form-group">
+            <label for="taskCategory">Category</label>
+            <select id="taskCategory">
+              <option value="Assignment">Assignment</option>
+              <option value="Exam Prep">Exam Prep</option>
+              <option value="Project">Project</option>
+              <option value="Lab">Lab</option>
+              <option value="Reading">Reading</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDeadline">Official Deadline *</label>
+            <input id="taskDeadline" type="datetime-local" required />
+          </div>
+          <div class="form-group">
+            <label for="taskImportance">Importance Level</label>
+            <select id="taskImportance">
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskEstMins">Estimated Time (minutes)</label>
+            <input id="taskEstMins" type="number" min="0" max="2400" value="60" />
+          </div>
+          <div class="form-group">
+            <label for="taskProgress">Progress (<span id="taskProgressVal">0</span>%)</label>
+            <input id="taskProgress" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('taskProgressVal').textContent=this.value" />
+          </div>
+        </div>
+
+        <div class="readiness-box">
+          <div class="readiness-title">Task Readiness Checklist (Feeds Readiness &amp; Confidence)</div>
+          <div class="check-row">
+            <label><input type="checkbox" id="taskReadyNotes" /> Study notes / instructions ready</label>
+            <label><input type="checkbox" id="taskReadyDocs" /> Required documents / files ready</label>
+            <label><input type="checkbox" id="taskReadyMaterials" /> Tools / software / materials ready</label>
+          </div>
+          <input id="taskReadyDetail" type="text" placeholder="Missing items or setup notes (optional)" class="mt-8" />
+        </div>
+
+        <div class="form-group mt-12">
+          <label for="taskPrereqs">Prerequisite Tasks (hold Ctrl/Cmd for multiple)</label>
+          <select id="taskPrereqs" multiple size="3"></select>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="closeTaskModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: POSTPONE TASK ===================== -->
+  <div id="postponeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2>Postpone Task</h2>
+        <button class="icon-btn" onclick="closePostponeModal()">&times;</button>
+      </div>
+      <form onsubmit="submitPostpone(event)">
+        <input type="hidden" id="postponeTaskId" />
+        <p id="postponeTaskTitle" class="muted mb-12"></p>
+        <div class="form-group">
+          <label for="postponeHours">Delay Duration (hours)</label>
+          <input id="postponeHours" type="number" min="1" max="336" value="24" required />
+        </div>
+        <div class="form-group">
+          <label for="postponeReason">Reason (used by Delay Pattern Analyzer)</label>
+          <input id="postponeReason" type="text" placeholder="e.g., Missing lab sheet / unexpected assignment" />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="closePostponeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Postpone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: COMPLETE TASK ===================== -->
+  <div id="completeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2>Complete Task</h2>
+        <button class="icon-btn" onclick="closeCompleteModal()">&times;</button>
+      </div>
+      <form onsubmit="submitComplete(event)">
+        <input type="hidden" id="completeTaskId" />
+        <p id="completeTaskTitle" class="muted mb-12"></p>
+        <div class="form-group">
+          <label for="completeActualMins">Actual Time Spent (minutes)</label>
+          <input id="completeActualMins" type="number" min="1" max="2400" required />
+          <small class="muted">Helps Priority AI calibrate future time predictions.</small>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="closeCompleteModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Mark Completed</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: MANUAL SCHEDULE BLOCK ===================== -->
+  <div id="blockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2>Add Study Block</h2>
+        <button class="icon-btn" onclick="closeBlockModal()">&times;</button>
+      </div>
+      <form onsubmit="submitManualBlock(event)">
+        <div class="form-group">
+          <label for="blockTitle">Block Title</label>
+          <input id="blockTitle" type="text" required placeholder="e.g., Focused Exam Review" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="blockDate">Date</label>
+            <input id="blockDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="blockStart">Start Hour (e.g., 14.5 = 2:30 PM)</label>
+            <input id="blockStart" type="number" min="5" max="23" step="0.25" value="10" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="blockDuration">Duration (minutes)</label>
+          <input id="blockDuration" type="number" min="15" max="360" step="15" value="60" required />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="closeBlockModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Locked Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="./static/local_engine.js"></script>
+  <script src="./static/app.js"></script>
+</body>
+</html>
